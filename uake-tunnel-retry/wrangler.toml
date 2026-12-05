@@ -1,0 +1,16 @@
+name = "uake-tunnel-retry"
+main = "src/worker.js"
+compatibility_date = "2026-11-21"
+
+# Set secret values with:
+#   wrangler secret put ST_API_KEY
+#   wrangler secret put ST_CHAT_API_KEY
+# Optional non-secret override:
+#   wrangler secret put RELAY_UPSTREAM   # or set as a plain var below
+
+# [vars]
+# RELAY_UPSTREAM = "https://api.example.com"
+
+# Secret bindings (values are NOT stored in this repo):
+# - ST_API_KEY
+# - ST_CHAT_API_KEY

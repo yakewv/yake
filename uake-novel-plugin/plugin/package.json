@@ -1,0 +1,7 @@
+{
+  "name": "uake-novel",
+  "version": "1.1.0",
+  "type": "module",
+  "main": "index.mjs",
+  "description": "yake-only novel writing window (server-side gated), with file import"
+}

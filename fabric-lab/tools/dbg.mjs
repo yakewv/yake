@@ -1,0 +1,11 @@
+import {chromium} from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:800,height:600}});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file:///workspace/fabric-lab/public/index.html');
+const r=await p.evaluate(()=>{const f=__fab;f.S.tear=50;f.S.mat='silk';f.setupScene('curtain');
+ for(let k=0;k<720;k++)f.step();
+ const out=[];out.push(f.maxStrain());
+ const P=f.P;const col=(i)=>{const a=[];for(let j=0;j<40;j+=3){const id=j*40+i,id2=(j+1)*40+i;a.push(((Math.hypot(P[id*3]-P[id2*3],P[id*3+1]-P[id2*3+1],P[id*3+2]-P[id2*3+2])/0.0564-1)).toFixed(2));}return a.join(' ');};
+ out.push(col(0),col(1),col(2),col(20));return out;});
+console.log(JSON.stringify(r,null,1));await b.close();

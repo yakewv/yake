@@ -1,0 +1,11 @@
+{
+    "display_name": "Uake Novel Entry",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "",
+    "author": "uake",
+    "version": "1.0.0",
+    "homePage": ""
+}

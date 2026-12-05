@@ -1,0 +1,13 @@
+{
+  "name": "uake-tunnel-retry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker: SillyTavern tunnel retry/cache front + authenticated OpenAI-compatible /relay proxy",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

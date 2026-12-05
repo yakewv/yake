@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111116">
+<title>写小说 · uake 酒馆</title>
+<link rel="stylesheet" href="/css/uake-brand.css?v=20261121c">
+<style>
+:root{--jk-bg:#111116;--jk-surface:#1b1b22;--jk-card:#22222b;--jk-card2:#2a2a35;--jk-border:#34343f;--jk-text:#ececf1;--jk-muted:#9b9bab;--jk-accent:#9d7bff;--jk-accent2:#c86bff;--vh:100dvh;--vw:100%;--vv-top:0px;--vv-left:0px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--jk-bg);color:var(--jk-text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overscroll-behavior:none;overflow:hidden;height:100%}
+body{position:fixed;top:var(--vv-top);left:var(--vv-left);width:var(--vw);height:var(--vh);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.kb-open body{padding-bottom:0}
+#preloader{display:none!important}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--jk-surface);border-bottom:1px solid var(--jk-border);min-height:0}
+.brand{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.brand b{font-size:18px;font-weight:800;background:linear-gradient(90deg,#9d7bff,#c86bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{font-size:14px;font-weight:700}
+#title{flex:1;min-width:0;font-size:16px;font-weight:600;color:var(--jk-text);background:transparent;border:1px solid transparent;border-radius:10px;padding:6px 8px}
+#title:focus{outline:none;border-color:var(--jk-accent);background:var(--jk-card)}
+#status{font-size:12px;color:var(--jk-muted);white-space:nowrap;min-width:auto;text-align:right}
+#status.err{color:#ff7b8a}#status.ok{color:#7be0a3}
+.btn{appearance:none;-webkit-appearance:none;border:1px solid var(--jk-border);background:var(--jk-card);color:var(--jk-text);font-size:15px;font-weight:600;padding:0 14px;height:40px;min-width:40px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;touch-action:manipulation;white-space:nowrap;flex:none}
+.btn:active{background:var(--jk-card2)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.primary{border:none;background:linear-gradient(90deg,#9d7bff,#c86bff);color:#fff}
+.btn.danger{border-color:#7a3340;color:#ff9aa8}
+.btn.small{height:34px;font-size:13px;padding:0 10px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#notesPanel{flex:none;display:none;padding:8px 10px 0}
+#notesPanel.open{display:block}
+#notes{width:100%;height:100px;max-height:30vh;resize:vertical;font-size:16px;line-height:1.5;color:var(--jk-text);background:var(--jk-card);border:1px solid var(--jk-border);border-radius:12px;padding:10px 12px;font-family:inherit}
+.hint{font-size:12px;color:var(--jk-muted);margin:4px 2px 0}
+#editorWrap{flex:1;min-height:0;display:flex;padding:8px 10px}
+#text{flex:1;width:100%;min-width:0;min-height:0;resize:none;font-size:18px;line-height:1.8;color:var(--jk-text);background:var(--jk-surface);border:1px solid var(--jk-border);border-radius:12px;padding:14px 16px;font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;-webkit-overflow-scrolling:touch;caret-color:var(--jk-accent)}
+#text:focus{outline:none;border-color:var(--jk-accent)}
+#text[readonly]{border-color:var(--jk-accent2);box-shadow:0 0 0 1px rgba(200,107,255,.35)}
+footer{flex:none;display:flex;flex-direction:column;gap:8px;background:var(--jk-surface);border-top:1px solid var(--jk-border);padding:8px 10px 10px}
+#instr{display:block;width:100%;max-width:100%;min-width:0;height:52px;resize:none;font-size:16px;line-height:1.45;color:var(--jk-text);background:var(--jk-card);border:1px solid var(--jk-border);border-radius:12px;padding:8px 12px;font-family:inherit}
+#instr:focus{outline:none;border-color:var(--jk-accent)}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.actions{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;width:auto}
+.len-label{font-size:13px;color:var(--jk-muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.bar .grow,.toolbar .grow{flex:1;min-width:0}
+select{height:36px;font-size:14px;color:var(--jk-text);background:var(--jk-card);border:1px solid var(--jk-border);border-radius:10px;padding:0 8px}
+#count{font-size:13px;color:var(--jk-muted);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--jk-card2);border:1px solid var(--jk-border);color:var(--jk-text);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
+.toast.show{opacity:1}
+#uploadPanel{flex:none;display:none;padding:8px 10px 0}
+#uploadPanel.open{display:block}
+#filePick{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#fileList{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.fileRow{display:flex;align-items:center;gap:8px;background:var(--jk-card);border:1px solid var(--jk-border);border-radius:12px;padding:8px 10px}
+.fileName{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fileMeta{font-size:12px;color:var(--jk-muted);white-space:nowrap}
+.fileRow select{height:34px;font-size:14px;flex:none}
+.modePick{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--jk-muted)}
+.modePick label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+html.kb-open header{padding:4px 8px;gap:6px}
+html.kb-open .brand{display:none}
+html.kb-open #status{display:none}
+html.kb-open #editorWrap{padding:4px 8px}
+html.kb-open #text{padding:10px 12px;border-radius:10px}
+html.kb-open footer{gap:6px;padding:6px 8px 6px}
+html.kb-open #instr{height:44px;padding:6px 10px}
+html.kb-open .hint-rew{display:none}
+html.kb-open #notes{height:64px;max-height:20vh}
+html.kb-open #notesPanel,html.kb-open #uploadPanel{padding-top:4px}
+@media (max-width:720px){
+  .brand{display:none}
+  #text{font-size:17px;padding:12px}
+  header{flex-wrap:wrap;gap:6px}
+  #title{order:5;flex:1 1 100%}
+  .hint-rew{display:none}
+  .fileRow{flex-wrap:wrap}
+  .btn{padding:0 10px}
+  .toolbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 8px}
+  .actions{grid-column:1 / -1}
+  .len-label{grid-column:1}
+  #count{grid-column:2;justify-self:end}
+  .toolbar .grow{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn small" id="back" href="/" title="返回酒馆">‹ 酒馆</a>
+  <div class="brand"><b>uake</b><span>写小说</span></div>
+  <input id="title" type="text" placeholder="作品标题" maxlength="200" autocomplete="off" enterkeyhint="done">
+  <div id="status">载入中…</div>
+  <button class="btn small" id="notesBtn" type="button">设定</button>
+  <button class="btn small" id="uploadBtn" type="button">上传</button>
+  <button class="btn small" id="exportBtn" type="button">导出</button>
+</header>
+<main>
+  <div id="uploadPanel">
+    <div class="hint">可一次选多个 .txt / .md，分别放进正文、设定或写作要求。导入前会先备份当前稿子，追加不会清掉已有文字。</div>
+    <div class="bar" style="margin-top:8px">
+      <input id="filePick" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple>
+      <label class="btn small" for="filePick" id="pickLabel">选择文件</label>
+      <span id="fileHint" class="hint" style="margin:0">还没选文件</span>
+    </div>
+    <div id="fileList"></div>
+    <div class="bar" id="importBar" style="display:none;margin-top:8px">
+      <div class="modePick">
+        <label><input type="radio" name="impMode" value="append" checked> 追加到现有内容</label>
+        <label><input type="radio" name="impMode" value="replace"> 替换该栏目</label>
+      </div>
+      <span class="grow"></span>
+      <button class="btn primary small" id="importBtn" type="button">导入到稿子</button>
+    </div>
+  </div>
+  <div id="notesPanel">
+    <textarea id="notes" placeholder="在这里写世界观、人物、大纲、文风要求……每次续写 / 重写都会带上它。" spellcheck="false"></textarea>
+    <div class="hint">设定会随稿子自动保存，只对你自己可见。</div>
+  </div>
+  <div id="editorWrap">
+    <textarea id="text" placeholder="在这里写正文，或者在下面输入想法，点「续写」让 AI 帮你写。" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+  </div>
+</main>
+<footer>
+  <textarea id="instr" placeholder="下一步想写什么？可留空，直接续写"></textarea>
+  <div class="toolbar">
+    <div class="actions">
+      <button class="btn primary" id="contBtn" type="button">续写 ▶</button>
+      <button class="btn" id="rewBtn" type="button" title="先在正文里选中一段；没选中就重写最后一段">重写 ↻</button>
+      <button class="btn danger" id="stopBtn" type="button" disabled>停止 ■</button>
+      <button class="btn" id="undoBtn" type="button" disabled>撤销 ↶</button>
+    </div>
+    <label class="len-label">篇幅
+      <select id="len"><option value="short">短 ~500字</option><option value="medium" selected>中 ~1200字</option><option value="long">长 ~2500字</option></select>
+    </label>
+    <span class="hint hint-rew" style="margin:0">重写：先选中一段；没选中就重写最后一段</span>
+    <span class="grow"></span>
+    <span id="count">0 字</span>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const API = '/api/plugins/uake-novel';
+  const $ = id => document.getElementById(id);
+  const textEl = $('text'), titleEl = $('title'), notesEl = $('notes'), instrEl = $('instr');
+  const statusEl = $('status');
+  let csrf = null, dirty = false, saving = false, generating = false, ctrl = null, undoState = null;
+  let saveTimer = null, lastSel = { s: 0, e: 0 };
+
+  function fitViewport() {
+    const vv = window.visualViewport;
+    const h = vv ? vv.height : window.innerHeight;
+    const w = vv ? vv.width : window.innerWidth;
+    const top = vv ? vv.offsetTop : 0;
+    const left = vv ? vv.offsetLeft : 0;
+    const kb = ((window.innerHeight - h) > 80);
+    const root = document.documentElement;
+    root.style.setProperty('--vh', Math.round(h) + 'px');
+    root.style.setProperty('--vw', Math.round(w) + 'px');
+    root.style.setProperty('--vv-top', Math.round(top) + 'px');
+    root.style.setProperty('--vv-left', Math.round(left) + 'px');
+    root.classList.toggle('kb-open', kb);
+    if (kb && (window.scrollX || window.scrollY)) window.scrollTo(0, 0);
+  }
+  fitViewport();
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize', fitViewport);
+    visualViewport.addEventListener('scroll', fitViewport);
+  }
+  window.addEventListener('resize', fitViewport);
+  window.addEventListener('orientationchange', () => setTimeout(fitViewport, 250));
+
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
+  function setStatus(s, cls) { statusEl.textContent = s; statusEl.className = cls || ''; }
+  function count() { $('count').textContent = textEl.value.replace(/\s/g, '').length.toLocaleString() + ' 字'; }
+
+  async function getCsrf() {
+    if (csrf) return csrf;
+    const r = await fetch('/csrf-token', { credentials: 'same-origin' });
+    csrf = (await r.json()).token;
+    return csrf;
+  }
+  async function api(path, opt = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(opt.headers || {}) };
+    if (opt.method && opt.method !== 'GET') headers['X-CSRF-Token'] = await getCsrf();
+    return fetch(API + path, { credentials: 'same-origin', ...opt, headers });
+  }
+
+  function markDirty() { dirty = true; setStatus('未保存…'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1500); count(); }
+  async function save(opts = {}) {
+    if (saving) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); return; }
+    if (!dirty && !opts.force) return;
+    saving = true; dirty = false; setStatus('保存中…');
+    try {
+      const r = await api('/state', { method: 'PUT', keepalive: !!opts.keepalive, body: JSON.stringify({ title: titleEl.value, text: textEl.value, notes: notesEl.value, instruction: instrEl.value }) });
+      if (r.status === 403 || r.status === 401) { setStatus('无权限 / 请重新登录', 'err'); dirty = true; }
+      else if (!r.ok) throw new Error('http ' + r.status);
+      else { const j = await r.json(); const d = new Date(j.updated); setStatus('已保存 ' + d.toTimeString().slice(0, 5), 'ok'); }
+    } catch (e) { dirty = true; setStatus('保存失败，稍后重试', 'err'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 5000); }
+    finally { saving = false; }
+  }
+
+  for (const el of [textEl, titleEl, notesEl, instrEl]) el.addEventListener('input', markDirty);
+  setInterval(() => { if (dirty) save(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) save({ keepalive: true }); });
+  window.addEventListener('pagehide', () => { if (dirty) save({ keepalive: true }); });
+  window.addEventListener('beforeunload', e => { if (dirty || generating) { e.preventDefault(); e.returnValue = ''; } });
+
+  function rememberSel() { lastSel = { s: textEl.selectionStart, e: textEl.selectionEnd }; }
+  for (const ev of ['select', 'keyup', 'mouseup', 'touchend', 'blur']) textEl.addEventListener(ev, () => { if (!generating) rememberSel(); });
+  document.addEventListener('selectionchange', () => { if (document.activeElement === textEl && !generating) rememberSel(); });
+
+  function setGenerating(on) {
+    generating = on;
+    for (const id of ['contBtn', 'rewBtn']) $(id).disabled = on;
+    $('stopBtn').disabled = !on;
+    $('undoBtn').disabled = on || !undoState;
+    textEl.readOnly = on; titleEl.disabled = on;
+    const imp = $('importBtn'); if (imp) imp.disabled = on;
+    const up = $('uploadBtn'); if (up) up.disabled = on;
+  }
+
+  async function generate(mode) {
+    if (generating) return;
+    let before, target = '', after = '', start, end;
+    const full = textEl.value;
+    if (mode === 'rewrite') {
+      let s = Math.min(lastSel.s, lastSel.e), e = Math.max(lastSel.s, lastSel.e);
+      if (e - s < 2) { // no selection → last paragraph
+        const trimmedEnd = full.replace(/\s+$/, '').length;
+        const cut = full.lastIndexOf('\n', trimmedEnd - 1);
+        s = cut + 1; e = trimmedEnd;
+      }
+      if (e - s < 1) { toast('没有可重写的内容'); return; }
+      start = s; end = e;
+      before = full.slice(0, s); target = full.slice(s, e); after = full.slice(e);
+    } else {
+      start = end = full.length;
+      before = full;
+      if (full.length && !/\n\s*$/.test(full)) { /* keep text as is; the new text starts after a newline if needed */ }
+    }
+    undoState = { text: full };
+    const prefix = mode === 'continue' && full.length && !/\n$/.test(full) ? '\n' : '';
+    const head = full.slice(0, start) + prefix, tail = full.slice(end);
+    let acc = '';
+    ctrl = new AbortController();
+    setGenerating(true); setStatus(mode === 'rewrite' ? '重写中…' : '续写中…');
+    try {
+      const r = await api('/generate', { method: 'POST', signal: ctrl.signal, body: JSON.stringify({ mode, before, target, after, notes: notesEl.value, instruction: instrEl.value, length: $('len').value }) });
+      if (!r.ok || !r.body) throw new Error(r.status === 403 ? '无权限' : '请求失败 ' + r.status);
+      const reader = r.body.getReader(), dec = new TextDecoder();
+      let buf = '', errMsg = null;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n\n')) >= 0) {
+          const block = buf.slice(0, i); buf = buf.slice(i + 2);
+          for (const line of block.split('\n')) {
+            if (!line.startsWith('data:')) continue;
+            try {
+              const j = JSON.parse(line.slice(5));
+              if (j.t) { acc += j.t; textEl.value = head + acc + tail; if (mode === 'continue') textEl.scrollTop = textEl.scrollHeight; count(); }
+              if (j.error) errMsg = j.error;
+            } catch {}
+          }
+        }
+      }
+      if (errMsg) throw new Error(errMsg);
+      setStatus('生成完成', 'ok');
+    } catch (e) {
+      if (e.name === 'AbortError') { setStatus('已停止'); toast('已停止，已保留已生成的部分'); }
+      else { setStatus('出错了', 'err'); toast(String(e.message || e)); if (!acc) { textEl.value = full; undoState = null; } }
+    } finally {
+      ctrl = null;
+      if (acc && mode === 'continue') { /* ensure trailing newline for easy follow-up */ }
+      setGenerating(false); count(); markDirty();
+      if (mode === 'rewrite') { textEl.setSelectionRange(head.length, head.length + acc.length); lastSel = { s: head.length, e: head.length + acc.length }; }
+    }
+  }
+
+  $('contBtn').onclick = () => generate('continue');
+  $('rewBtn').onclick = () => generate('rewrite');
+  $('stopBtn').onclick = () => { if (ctrl) ctrl.abort(); };
+  $('undoBtn').onclick = () => { if (undoState && !generating) { textEl.value = undoState.text; undoState = null; $('undoBtn').disabled = true; markDirty(); toast('已撤销上一次生成'); } };
+  $('notesBtn').onclick = () => { $('notesPanel').classList.toggle('open'); $('notesBtn').textContent = $('notesPanel').classList.contains('open') ? '收起设定' : '设定'; };
+  $('exportBtn').onclick = async () => { await save({ force: true }); window.location.href = API + '/export'; };
+
+  const TARGETS = [
+    { v: 'text', label: '正文' },
+    { v: 'notes', label: '设定' },
+    { v: 'instruction', label: '写作要求' },
+  ];
+  let picked = [];
+
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function guessTarget(name) {
+    const n = String(name || '');
+    if (/(要求|指令|续写|写作要求|写作说明|requirements?|instr|prompt)/i.test(n)) return 'instruction';
+    if (/(设定|大纲|世界观|人物|背景|设定集|人物小传|context|notes)/i.test(n)) return 'notes';
+    return 'text';
+  }
+  function isTextFile(file) {
+    const n = String(file.name || '').toLowerCase();
+    const t = String(file.type || '').toLowerCase();
+    if (/\.(txt|md|markdown|text)$/.test(n)) return true;
+    if (t.startsWith('text/')) return true;
+    // iPad Files 有时 typeless；允许无后缀但拒绝明显二进制
+    if (!/\.[a-z0-9]{1,8}$/.test(n) && !t) return true;
+    return false;
+  }
+  function decodeBuffer(buf, name) {
+    const u8 = new Uint8Array(buf);
+    if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) return new TextDecoder('utf-8').decode(u8.subarray(3));
+    if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8.subarray(2));
+    if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8.subarray(2));
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+    catch { throw new Error(name + ' 不是 UTF-8 / UTF-16 文本，请先另存为 UTF-8 再上传'); }
+  }
+  function renderFiles() {
+    const box = $('fileList');
+    const bar = $('importBar');
+    const hint = $('fileHint');
+    if (!picked.length) {
+      box.innerHTML = '';
+      bar.style.display = 'none';
+      hint.textContent = '还没选文件';
+      return;
+    }
+    hint.textContent = '已选 ' + picked.length + ' 个文件';
+    bar.style.display = 'flex';
+    box.innerHTML = picked.map((f, i) =>
+      '<div class="fileRow" data-i="' + i + '">' +
+        '<span class="fileName" title="' + esc(f.name) + '">' + esc(f.name) + '</span>' +
+        '<span class="fileMeta">' + f.content.replace(/\s/g, '').length.toLocaleString() + ' 字</span>' +
+        '<select class="fileTarget" aria-label="导入到">' +
+          TARGETS.map(t => '<option value="' + t.v + '"' + (f.target === t.v ? ' selected' : '') + '>' + t.label + '</option>').join('') +
+        '</select>' +
+        '<button type="button" class="btn small fileDel" aria-label="去掉这个文件">×</button>' +
+      '</div>'
+    ).join('');
+  }
+  $('fileList').addEventListener('change', e => {
+    const sel = e.target.closest('.fileTarget');
+    if (!sel) return;
+    const i = Number(sel.closest('.fileRow').dataset.i);
+    if (picked[i]) picked[i].target = sel.value;
+  });
+  $('fileList').addEventListener('click', e => {
+    const btn = e.target.closest('.fileDel');
+    if (!btn) return;
+    const i = Number(btn.closest('.fileRow').dataset.i);
+    picked.splice(i, 1);
+    renderFiles();
+  });
+
+  $('uploadBtn').onclick = () => {
+    const pan = $('uploadPanel');
+    pan.classList.toggle('open');
+    $('uploadBtn').textContent = pan.classList.contains('open') ? '收起上传' : '上传';
+  };
+
+  $('filePick').addEventListener('change', async ev => {
+    const files = Array.from(ev.target.files || []);
+    ev.target.value = '';
+    if (!files.length) return;
+    const errors = [];
+    for (const file of files) {
+      if (picked.length >= 10) { errors.push('一次最多 10 个文件'); break; }
+      if (file.size > 3_000_000) { errors.push(file.name + ' 超过 3MB'); continue; }
+      if (!isTextFile(file)) { errors.push(file.name + ' 不是 .txt / .md，请先另存为文本'); continue; }
+      try {
+        const content = decodeBuffer(await file.arrayBuffer(), file.name);
+        if (!content.trim()) { errors.push(file.name + ' 是空的'); continue; }
+        picked.push({ name: file.name, content, target: guessTarget(file.name) });
+      } catch (e) { errors.push(String(e.message || e)); }
+    }
+    renderFiles();
+    if (errors.length) toast(errors[0] + (errors.length > 1 ? '（还有 ' + (errors.length - 1) + ' 个没加上）' : ''));
+  });
+
+  $('importBtn').onclick = async () => {
+    if (generating || !picked.length) return;
+    const mode = (document.querySelector('input[name="impMode"]:checked') || {}).value === 'replace' ? 'replace' : 'append';
+    if (mode === 'replace') {
+      const hits = [];
+      const labels = { text: '正文', notes: '设定', instruction: '写作要求' };
+      const vals = { text: textEl.value, notes: notesEl.value, instruction: instrEl.value };
+      for (const f of picked) {
+        if (vals[f.target] && vals[f.target].trim() && !hits.includes(labels[f.target])) hits.push(labels[f.target] + ' ' + vals[f.target].replace(/\s/g, '').length + ' 字');
+      }
+      if (hits.length && !confirm('将替换：' + hits.join('、') + '。当前稿会先备份。确定吗？')) return;
+    }
+    if (dirty) {
+      try { await save({ force: true }); } catch { toast('请先保存当前修改再导入'); return; }
+    }
+    $('importBtn').disabled = true;
+    setStatus('导入中…');
+    try {
+      const r = await api('/import', {
+        method: 'POST',
+        body: JSON.stringify({
+          mode,
+          title: titleEl.value,
+          text: textEl.value,
+          notes: notesEl.value,
+          instruction: instrEl.value,
+          files: picked.map(f => ({ name: f.name, content: f.content, target: f.target })),
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ('导入失败 ' + r.status));
+      titleEl.value = j.title || '';
+      textEl.value = j.text || '';
+      notesEl.value = j.notes || '';
+      instrEl.value = j.instruction || '';
+      dirty = false;
+      count();
+      const went = (j.imported || []).map(x => (x.target === 'text' ? '正文' : x.target === 'notes' ? '设定' : '写作要求')).join('、');
+      setStatus('已导入', 'ok');
+      toast('已导入到' + (went || '稿子') + (mode === 'replace' ? '（替换）' : '（追加）'));
+      picked = [];
+      renderFiles();
+      // Open the relevant panels so the user can see what landed.
+      if ((j.imported || []).some(x => x.target === 'notes')) {
+        $('notesPanel').classList.add('open');
+        $('notesBtn').textContent = '收起设定';
+      }
+    } catch (e) {
+      setStatus('导入失败', 'err');
+      toast(String(e.message || e));
+    } finally {
+      $('importBtn').disabled = false;
+    }
+  };
+  $('back').addEventListener('click', e => { if (window.opener && !window.opener.closed) { e.preventDefault(); window.close(); setTimeout(() => { location.href = '/'; }, 300); } });
+
+  (async () => {
+    try {
+      const r = await api('/state');
+      if (r.status === 401) { location.href = '/login'; return; }
+      if (r.status === 403) { document.body.innerHTML = '<p style="padding:40px;text-align:center;color:#9b9bab">没有权限访问这个页面。</p>'; return; }
+      const j = await r.json();
+      titleEl.value = j.title || ''; textEl.value = j.text || ''; notesEl.value = j.notes || ''; instrEl.value = j.instruction || '';
+      count(); setStatus(j.updated ? '已载入' : '新稿子');
+      if (notesEl.value) { /* keep collapsed */ }
+    } catch { setStatus('载入失败，请刷新', 'err'); }
+  })();
+})();
+</script>
+</body>
+</html>

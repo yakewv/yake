@@ -1,0 +1,14 @@
+import {chromium} from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:800,height:600}});
+await p.goto('file:///workspace/fabric-lab/public/index.html');
+const r=await p.evaluate(()=>{const f=__fab;f.S.tear=50;f.setupScene('curtain');for(let k=0;k<900;k++)f.step();
+ const P=f.P;const d=(a,b)=>Math.hypot(P[a*3]-P[b*3],P[a*3+1]-P[b*3+1],P[a*3+2]-P[b*3+2]);
+ const o=[];
+ o.push(f.top().join(' | '));o.push('v col39 j0..6: '+[0,1,2,3,4,5,6].map(j=>(d(j*40+39,(j+1)*40+39)/0.055641-1).toFixed(2)).join(' '));
+ o.push('h row1 i34..38: '+[34,35,36,37,38].map(i=>(d(40+i,40+i+1)/0.061538-1).toFixed(2)).join(' '));
+ o.push('h row0 i34..38: '+[34,35,36,37,38].map(i=>(d(i,i+1)/0.061538-1).toFixed(2)).join(' '));
+ o.push('h row1 i0..4: '+[0,1,2,3,4].map(i=>(d(40+i,40+i+1)/0.061538-1).toFixed(2)).join(' '));
+ o.push('row1 x: '+[0,1,2,3,4,36,37,38,39].map(i=>P[(40+i)*3].toFixed(3)).join(' '));
+ return o;});
+console.log(r.join('\n'));await b.close();

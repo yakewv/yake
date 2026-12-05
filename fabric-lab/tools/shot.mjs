@@ -1,0 +1,12 @@
+import {chromium} from 'playwright-core';
+const url=process.argv[2]||'file:///workspace/fabric-lab/public/index.html';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:1024,height:768},deviceScaleFactor:1});
+const logs=[];p.on('console',m=>logs.push(m.type()+': '+m.text()));p.on('pageerror',e=>logs.push('PAGEERROR: '+e.message));
+await p.goto(url);await p.waitForTimeout(500);
+await p.evaluate(()=>document.querySelector('#gGo').click());
+await p.waitForTimeout(3000);
+await p.screenshot({path:'/workspace/fabric-lab/shot0.png'});
+console.log(logs.join('\n'));
+console.log(await p.evaluate(()=>JSON.stringify({fps:document.querySelector('#fps').textContent,info:document.querySelector('#info').textContent})));
+await b.close();

@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+*.log
+secrets.json
+manuscript.json
+snapshots/
+data/
+.env
+.dev.vars
